@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>筋トレ記録</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      background: #f4f4f4;
+      color: #222;
+    }
+
+    header {
+      background: #222;
+      color: white;
+      padding: 16px;
+      text-align: center;
+    }
+
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 12px;
+      margin-bottom: 4px;
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      width: 100%;
+      box-sizing: border-box;
+      font-size: 16px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    button {
+      margin-top: 16px;
+      background: #222;
+      color: white;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .button-row button {
+      margin-top: 0;
+      font-size: 14px;
+    }
+
+    .edit-button {
+      background: #555;
+    }
+
+    .delete-button {
+      background: #b00020;
+    }
+
+    .date-group {
+      margin-bottom: 20px;
+    }
+
+    .date-heading {
+      background: #eee;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .record {
+      border-top: 1px solid #ddd;
+      padding: 12px 0;
+    }
+
+    .record:first-of-type {
+      border-top: none;
+    }
+
+    .record-title {
+      font-weight: 700;
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .record-detail {
+      line-height: 1.6;
+      color: #444;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: end;
+    }
+
+    .filter-row .filter-input {
+      flex: 1;
+    }
+
+    .filter-row button {
+      width: auto;
+      margin-top: 0;
+      white-space: nowrap;
+      background: #777;
+    }
+
+    .empty {
+      color: #777;
+      text-align: center;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>筋トレ記録</h1>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>記録を入力</h2>
+
+      <label for="date">日付</label>
+      <input type="date" id="date" />
+
+      <label for="machine">マシン名</label>
+      <select id="machine">
+        <option value="">選択してください</option>
+        <option value="チェストプレス">チェストプレス</option>
+        <option value="ペックフライ">ペックフライ</option>
+        <option value="ラットプルダウン">ラットプルダウン</option>
+        <option value="シーテッドロー">シーテッドロー</option>
+        <option value="ショルダープレス">ショルダープレス</option>
+        <option value="アームカール">アームカール</option>
+        <option value="トライセプスプレス">トライセプスプレス</option>
+        <option value="レッグプレス">レッグプレス</option>
+        <option value="レッグエクステンション">レッグエクステンション</option>
+        <option value="レッグカール">レッグカール</option>
+        <option value="アブドミナル">アブドミナル</option>
+        <option value="バックエクステンション">バックエクステンション</option>
+        <option value="その他">その他</option>
+      </select>
+
+      <label for="bodyPart">部位</label>
+      <select id="bodyPart">
+        <option value="">選択してください</option>
+        <option value="胸">胸</option>
+        <option value="背中">背中</option>
+        <option value="肩">肩</option>
+        <option value="腕">腕</option>
+        <option value="腹筋">腹筋</option>
+        <option value="脚">脚</option>
+        <option value="その他">その他</option>
+      </select>
+
+      <label for="weight">重さ（kg）</label>
+      <input type="number" id="weight" placeholder="例：40" />
+
+      <label for="reps">回数</label>
+      <input type="number" id="reps" placeholder="例：10" />
+
+      <label for="sets">セット数</label>
+      <input type="number" id="sets" placeholder="例：3" />
+
+      <label for="memo">メモ</label>
+      <textarea id="memo" placeholder="例：少し重かった、次回も同じ重さ"></textarea>
+
+      <button id="addButton">記録する</button>
+      <button id="cancelEditButton" style="display: none; background: #777;">編集をキャンセル</button>
+    </section>
+
+    <section class="card">
+      <h2>記録一覧</h2>
+
+      <div class="filter-row">
+        <div class="filter-input">
+          <label for="filterStartDate">開始日</label>
+          <input type="date" id="filterStartDate" />
+        </div>
+        <div class="filter-input">
+          <label for="filterEndDate">終了日</label>
+          <input type="date" id="filterEndDate" />
+        </div>
+        <button id="clearFilterButton">全件</button>
+      </div>
+
+      <div id="recordList" class="empty">まだ記録がありません</div>
+    </section>
+  </main>
+
+  <script>
+    const dateInput = document.getElementById("date");
+    const machineInput = document.getElementById("machine");
+    const bodyPartInput = document.getElementById("bodyPart");
+    const weightInput = document.getElementById("weight");
+    const repsInput = document.getElementById("reps");
+    const setsInput = document.getElementById("sets");
+    const memoInput = document.getElementById("memo");
+    const addButton = document.getElementById("addButton");
+    const cancelEditButton = document.getElementById("cancelEditButton");
+    const filterStartDateInput = document.getElementById("filterStartDate");
+    const filterEndDateInput = document.getElementById("filterEndDate");
+    const clearFilterButton = document.getElementById("clearFilterButton");
+    const recordList = document.getElementById("recordList");
+
+    let records = JSON.parse(localStorage.getItem("workoutRecords")) || [];
+    let editingIndex = null;
+
+    function getDateString(daysAgo) {
+      const date = new Date();
+      date.setDate(date.getDate() - daysAgo);
+      return date.toISOString().split("T")[0];
+    }
+
+    // 今日の日付を入力欄に入れておく
+    const today = getDateString(0);
+    const yesterday = getDateString(1);
+    const threeDaysAgo = getDateString(3);
+
+    dateInput.value = today;
+
+    // 最初は「昨日・一昨日・3日前」を表示する
+    filterStartDateInput.value = threeDaysAgo;
+    filterEndDateInput.value = yesterday;
+
+    showRecords();
+
+    filterStartDateInput.addEventListener("change", () => {
+      showRecords();
+    });
+
+    filterEndDateInput.addEventListener("change", () => {
+      showRecords();
+    });
+
+    clearFilterButton.addEventListener("click", () => {
+      filterStartDateInput.value = "";
+      filterEndDateInput.value = "";
+      showRecords();
+    });
+
+    addButton.addEventListener("click", () => {
+      const record = {
+        date: dateInput.value,
+        machine: machineInput.value,
+        bodyPart: bodyPartInput.value,
+        weight: weightInput.value,
+        reps: repsInput.value,
+        sets: setsInput.value,
+        memo: memoInput.value
+      };
+
+      if (!record.date || !record.machine) {
+        alert("日付とマシン名は入力してください");
+        return;
+      }
+
+      if (editingIndex === null) {
+        records.push(record);
+      } else {
+        records[editingIndex] = record;
+        editingIndex = null;
+        addButton.textContent = "記録する";
+        cancelEditButton.style.display = "none";
+      }
+
+      saveRecords();
+      showRecords();
+      clearForm();
+    });
+
+    function saveRecords() {
+      localStorage.setItem("workoutRecords", JSON.stringify(records));
+    }
+
+    function showRecords() {
+      const filterStartDate = filterStartDateInput.value;
+      const filterEndDate = filterEndDateInput.value;
+
+      const displayRecords = records.filter((record) => {
+        if (filterStartDate && record.date < filterStartDate) {
+          return false;
+        }
+
+        if (filterEndDate && record.date > filterEndDate) {
+          return false;
+        }
+
+        return true;
+      });
+
+      if (records.length === 0) {
+        recordList.className = "empty";
+        recordList.textContent = "まだ記録がありません";
+        return;
+      }
+
+      if (displayRecords.length === 0) {
+        recordList.className = "empty";
+        recordList.textContent = "この期間の記録はありません";
+        return;
+      }
+
+      recordList.className = "";
+      recordList.innerHTML = "";
+
+      const groupedRecords = {};
+
+      displayRecords.forEach((record) => {
+        const index = records.indexOf(record);
+        if (!groupedRecords[record.date]) {
+          groupedRecords[record.date] = [];
+        }
+
+        groupedRecords[record.date].push({ ...record, index });
+      });
+
+      const sortedDates = Object.keys(groupedRecords).sort((a, b) => b.localeCompare(a));
+
+      sortedDates.forEach((date) => {
+        const group = document.createElement("div");
+        group.className = "date-group";
+
+        const heading = document.createElement("div");
+        heading.className = "date-heading";
+        heading.textContent = date;
+        group.appendChild(heading);
+
+        groupedRecords[date].forEach((record) => {
+          const item = document.createElement("div");
+          item.className = "record";
+
+          item.innerHTML = `
+            <div class="record-title">${record.machine}</div>
+            <div class="record-detail">
+              部位：${record.bodyPart || "未入力"}<br>
+              重さ：${record.weight || "未入力"} kg<br>
+              回数：${record.reps || "未入力"} 回<br>
+              セット数：${record.sets || "未入力"} セット<br>
+              メモ：${record.memo || "なし"}
+            </div>
+            <div class="button-row">
+              <button class="edit-button" onclick="editRecord(${record.index})">編集</button>
+              <button class="delete-button" onclick="deleteRecord(${record.index})">削除</button>
+            </div>
+          `;
+
+          group.appendChild(item);
+        });
+
+        recordList.appendChild(group);
+      });
+    }
+
+    function editRecord(index) {
+      const record = records[index];
+
+      dateInput.value = record.date;
+      machineInput.value = record.machine;
+      bodyPartInput.value = record.bodyPart;
+      weightInput.value = record.weight;
+      repsInput.value = record.reps;
+      setsInput.value = record.sets;
+      memoInput.value = record.memo;
+
+      editingIndex = index;
+      addButton.textContent = "更新する";
+      cancelEditButton.style.display = "block";
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    cancelEditButton.addEventListener("click", () => {
+      editingIndex = null;
+      addButton.textContent = "記録する";
+      cancelEditButton.style.display = "none";
+      clearForm();
+    });
+
+    function deleteRecord(index) {
+      if (!confirm("この記録を削除しますか？")) {
+        return;
+      }
+
+      records.splice(index, 1);
+
+      if (editingIndex === index) {
+        editingIndex = null;
+        addButton.textContent = "記録する";
+        cancelEditButton.style.display = "none";
+        clearForm();
+      }
+
+      saveRecords();
+      showRecords();
+    }
+
+    function clearForm() {
+      machineInput.value = "";
+      bodyPartInput.value = "";
+      weightInput.value = "";
+      repsInput.value = "";
+      setsInput.value = "";
+      memoInput.value = "";
+      dateInput.value = today;
+    }
+  </script>
+</body>
+</html>
